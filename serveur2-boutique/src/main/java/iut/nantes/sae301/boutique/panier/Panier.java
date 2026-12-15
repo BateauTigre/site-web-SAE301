@@ -11,57 +11,94 @@ import java.util.List;
 /**
  * Panier d'achat (diagramme : Panier). Il est rangé dans la session HTTP (attribut "panier"),
  * pas en base : un visiteur non connecté peut donc avoir un panier, et il le garde quand il se connecte.
+ * La quantité d'un jeu est toujours limitée à son stock dans le magasin (pas d'autre plafond).
  * Serializable : Tomcat peut ainsi sauvegarder la session sur disque si besoin.
  */
 public class Panier implements Serializable {
-
-    /** Quantité maximale d'un même jeu dans un panier (limite raisonnable). */
-    public static final int QUANTITE_MAX_PAR_JEU = 10;
 
     private final LocalDateTime dateCreation = LocalDateTime.now();
     private final List<LignePanier> lignes = new ArrayList<>();
 
     /**
      * Ajoute un jeu (ou augmente sa quantité s'il est déjà dans le panier).
+     * La quantité totale de ce jeu ne peut jamais dépasser son stock dans le magasin
+     * (ex. un jeu d'occasion en un seul exemplaire : 1 au maximum).
      *
-     * @throws IllegalArgumentException si la quantité est invalide ou dépasse le maximum autorisé
+     * @param stockDisponible stock du jeu donné par le serveur 1 au moment de l'ajout
+     * @throws IllegalArgumentException si la quantité est invalide ou dépasse le stock
      */
-    public void ajouterJeu(Long idJeu, String titre, String etat, String nomImage, Double prix, int quantite) {
+    public void ajouterJeu(Long idJeu, String titre, String etat, String nomImage, Double prix, int quantite,
+                           int stockDisponible) {
         if (quantite <= 0) {
             throw new IllegalArgumentException("La quantité doit être au moins 1.");
         }
         LignePanier existante = trouver(idJeu);
+        int nouvelleQuantite = quantite + (existante == null ? 0 : existante.getQuantite());
+        if (nouvelleQuantite > stockDisponible) {
+            throw new IllegalArgumentException(messageStock(titre, stockDisponible));
+        }
         if (existante != null) {
-            int nouvelleQuantite = existante.getQuantite() + quantite;
-            if (nouvelleQuantite > QUANTITE_MAX_PAR_JEU) {
-                throw new IllegalArgumentException("Vous ne pouvez pas commander plus de " + QUANTITE_MAX_PAR_JEU
-                        + " exemplaires d'un même jeu.");
-            }
             existante.setQuantite(nouvelleQuantite);
             existante.setPrixUnitaire(prix);
+            existante.setStockDisponible(stockDisponible);
         } else {
-            if (quantite > QUANTITE_MAX_PAR_JEU) {
-                throw new IllegalArgumentException("Vous ne pouvez pas commander plus de " + QUANTITE_MAX_PAR_JEU
-                        + " exemplaires d'un même jeu.");
-            }
-            lignes.add(new LignePanier(idJeu, titre, etat, nomImage, prix, quantite));
+            lignes.add(new LignePanier(idJeu, titre, etat, nomImage, prix, quantite, stockDisponible));
         }
     }
 
-    /** Change la quantité d'une ligne ; 0 retire la ligne. */
+    /**
+     * Change la quantité d'une ligne ; 0 retire la ligne.
+     *
+     * @throws IllegalArgumentException si la quantité est négative ou dépasse le stock du jeu
+     */
     public void modifierQuantite(Long idJeu, int quantite) {
-        if (quantite < 0 || quantite > QUANTITE_MAX_PAR_JEU) {
-            throw new IllegalArgumentException("La quantité doit être comprise entre 0 et " + QUANTITE_MAX_PAR_JEU + ".");
-        }
         LignePanier ligne = trouver(idJeu);
         if (ligne == null) {
             return;
+        }
+        if (quantite < 0) {
+            throw new IllegalArgumentException("La quantité ne peut pas être négative.");
+        }
+        if (quantite > ligne.getQuantiteMax()) {
+            throw new IllegalArgumentException(messageStock(ligne.getTitre(), ligne.getQuantiteMax()));
         }
         if (quantite == 0) {
             lignes.remove(ligne);
         } else {
             ligne.setQuantite(quantite);
         }
+    }
+
+    /**
+     * Enregistre le stock à jour d'un jeu (donné par le serveur 1). Si le panier en contient plus,
+     * la quantité est ramenée au stock (la ligne disparaît s'il n'y en a plus).
+     *
+     * @return true si la quantité du panier a dû être réduite
+     */
+    public boolean mettreAJourStock(Long idJeu, int stockDisponible) {
+        LignePanier ligne = trouver(idJeu);
+        if (ligne == null) {
+            return false;
+        }
+        int stock = Math.max(0, stockDisponible);
+        ligne.setStockDisponible(stock);
+        if (ligne.getQuantite() <= stock) {
+            return false;
+        }
+        if (stock == 0) {
+            lignes.remove(ligne);
+        } else {
+            ligne.setQuantite(stock);
+        }
+        return true;
+    }
+
+    private static String messageStock(String titre, int stock) {
+        if (stock <= 0) {
+            return "« " + titre + " » n'est plus en stock.";
+        }
+        String combien = stock == 1 ? "qu'un seul exemplaire" : "que " + stock + " exemplaires";
+        return "Il n'y a " + combien + " de « " + titre + " » en stock : impossible d'en mettre plus dans le panier.";
     }
 
     /** Met à jour le prix d'une ligne (prix renvoyé par le serveur 1 lors de la réservation). */

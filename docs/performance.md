@@ -15,10 +15,10 @@ fasse **au plus un appel** au serveur 1, et toujours au même endroit (`Catalogu
 | Page ou action (serveur 2) | Appels au serveur 1 |
 |---|---|
 | Accueil `/` (nouveautés + tendances) | 1 (`GET /api/jeux`), les tendances sont calculées avec la BD 2 |
-| Catalogue `/catalogue` (filtres + listes du formulaire) | 1 (`GET /api/jeux` renvoie aussi catégories et formats) |
+| Catalogue `/catalogue` (filtres + listes du formulaire) | 1 (`GET /api/jeux` renvoie aussi catégories, formats et bornes des curseurs) |
 | Fiche `/jeux/{id}` (avec extensions et distinctions) | 1 (`GET /api/jeux/{id}`) ; les avis viennent de la BD 2 |
 | Panier `/panier`, Mon compte, factures | 0 (titre et prix gardés dans la session ou la commande) |
-| Ajouter au panier | 1 (prix et stock à jour) |
+| Ajouter au panier, changer une quantité | 1 (prix et stock à jour) |
 | Valider la commande | 1 (`POST /api/stock/reservations` avec **toutes** les lignes d'un coup) |
 | Admin : accueil | 1 (`GET /api/alertes`) |
 | Admin : tableau de bord | 2 (jeux pour la valeur du stock + alertes) |

@@ -31,6 +31,7 @@
         </form>
     </section>
 </c:if>
+<script src="${ctx}/js/site.js"></script>
 <c:if test="${not empty scriptPage}">
     <script src="${ctx}/js/${scriptPage}"></script>
 </c:if>

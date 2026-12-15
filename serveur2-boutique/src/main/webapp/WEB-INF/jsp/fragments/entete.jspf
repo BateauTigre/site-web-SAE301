@@ -29,6 +29,7 @@
     <symbol id="i-panier" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
     <symbol id="i-compte" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
     <symbol id="i-alerte" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></symbol>
+    <symbol id="i-croix" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/></symbol>
     <symbol id="i-sortie" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></symbol>
     <symbol id="i-colis" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4"/><path d="M12 11v10"/></symbol>
@@ -101,15 +102,30 @@
 </header>
 
 <main id="contenu" class="page">
-    <c:if test="${not empty messageErreur}">
-        <div class="message message-erreur" role="alert">
-            <svg class="icone" aria-hidden="true"><use href="#i-alerte"/></svg>
-            <p><c:out value="${messageErreur}"/></p>
-        </div>
-    </c:if>
-    <c:if test="${not empty messageSucces}">
-        <div class="message message-succes" role="status">
-            <svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>
-            <p><c:out value="${messageSucces}"/></p>
+    <%-- Messages après une action ("ajouté au panier", erreur...) : bulles flottantes fixées dans un coin
+         de l'écran (elles ne bougent pas quand on fait défiler la page). site.js ajoute le bouton
+         Fermer et fait disparaître les confirmations après quelques secondes ; sans JavaScript, la bulle reste. --%>
+    <c:if test="${not empty messageErreur or not empty messageSucces}">
+        <div class="bulles">
+            <c:if test="${not empty messageErreur}">
+                <div class="bulle bulle-erreur" role="alert">
+                    <svg class="icone" aria-hidden="true"><use href="#i-alerte"/></svg>
+                    <p><c:out value="${messageErreur}"/></p>
+                    <button class="bulle-fermer" type="button" hidden>
+                        <svg class="icone" aria-hidden="true"><use href="#i-croix"/></svg>
+                        <span class="visuellement-cache">Fermer ce message</span>
+                    </button>
+                </div>
+            </c:if>
+            <c:if test="${not empty messageSucces}">
+                <div class="bulle bulle-succes" role="status" data-disparait="oui">
+                    <svg class="icone" aria-hidden="true"><use href="#i-ok"/></svg>
+                    <p><c:out value="${messageSucces}"/></p>
+                    <button class="bulle-fermer" type="button" hidden>
+                        <svg class="icone" aria-hidden="true"><use href="#i-croix"/></svg>
+                        <span class="visuellement-cache">Fermer ce message</span>
+                    </button>
+                </div>
+            </c:if>
         </div>
     </c:if>

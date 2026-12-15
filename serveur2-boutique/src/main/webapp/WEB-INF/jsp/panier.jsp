@@ -46,8 +46,18 @@
                                 <input type="hidden" name="_csrf" value="${sessionScope.jetonCsrf}">
                                 <input type="hidden" name="idJeu" value="${ligne.idJeu}">
                                 <label class="visuellement-cache" for="q-${ligne.idJeu}">Quantité de <c:out value="${ligne.titre}"/></label>
-                                <input type="number" id="q-${ligne.idJeu}" name="quantite" value="${ligne.quantite}" min="0" max="10" required inputmode="numeric">
+                                <%-- max = stock du jeu dans le magasin : impossible d'en demander plus. --%>
+                                <input type="number" id="q-${ligne.idJeu}" name="quantite" value="${ligne.quantite}" min="0" max="${ligne.quantiteMax}" required inputmode="numeric"
+                                       aria-describedby="aide-q-${ligne.idJeu}">
                                 <button class="bouton bouton-discret" type="submit">Mettre à jour</button>
+                                <%-- Le chiffre exact du stock n'est montré que sous 5 exemplaires (règle du dossier). --%>
+                                <span class="quantite-aide" id="aide-q-${ligne.idJeu}">
+                                    <c:choose>
+                                        <c:when test="${ligne.quantiteMax == 1}">Exemplaire unique</c:when>
+                                        <c:when test="${ligne.quantiteMax < 5}">${ligne.quantiteMax} exemplaires au maximum</c:when>
+                                        <c:when test="${ligne.quantite >= ligne.quantiteMax}">Tout le stock est dans votre panier</c:when>
+                                    </c:choose>
+                                </span>
                             </form>
                         </td>
                         <td class="nombre"><fmt:formatNumber value="${ligne.sousTotal}" type="currency" currencyCode="EUR"/></td>
@@ -66,10 +76,18 @@
 
         <div class="deux-colonnes marge-haut">
             <div>
-                <form method="post" action="${ctx}/panier/vider">
-                    <input type="hidden" name="_csrf" value="${sessionScope.jetonCsrf}">
-                    <button class="bouton bouton-discret" type="submit">Vider le panier</button>
-                </form>
+                <%-- Confirmation avant de vider : <details> s'ouvre au clic, sans JavaScript. --%>
+                <details class="confirmation">
+                    <summary class="bouton bouton-discret">Vider le panier</summary>
+                    <div class="confirmation-boite">
+                        <p>Retirer les ${panier.nombreArticles} article${panier.nombreArticles > 1 ? 's' : ''} du panier ?</p>
+                        <form class="formulaire-ligne" method="post" action="${ctx}/panier/vider">
+                            <input type="hidden" name="_csrf" value="${sessionScope.jetonCsrf}">
+                            <button class="bouton" type="submit">Oui, vider le panier</button>
+                            <a class="bouton bouton-discret" href="${ctx}/panier">Non, garder mes jeux</a>
+                        </form>
+                    </div>
+                </details>
                 <p class="marge-haut">Les prix et la disponibilité sont confirmés au moment de la validation :
                     le stock est réservé pour vous à cette étape.</p>
             </div>

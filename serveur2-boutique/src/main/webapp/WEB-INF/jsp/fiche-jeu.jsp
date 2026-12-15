@@ -34,22 +34,33 @@
         <%@ include file="/WEB-INF/jsp/fragments/stock.jspf" %>
 
         <c:if test="${not jeu.enRupture() and not estAdmin}">
-            <form class="achat" method="post" action="${ctx}/panier/ajouter">
-                <input type="hidden" name="_csrf" value="${sessionScope.jetonCsrf}">
-                <input type="hidden" name="idJeu" value="${jeu.idJeu}">
-                <div class="champ">
-                    <label for="quantite">Quantité</label>
-                    <input type="number" id="quantite" name="quantite" value="1" min="1"
-                           max="${jeu.quantiteStock < 10 ? jeu.quantiteStock : 10}" required inputmode="numeric">
-                </div>
-                <button class="bouton" type="submit">
-                    <svg class="icone" aria-hidden="true"><use href="#i-panier"/></svg>
-                    Ajouter au panier
-                </button>
-            </form>
-            <c:if test="${dansLePanier > 0}">
-                <p>Déjà ${dansLePanier} dans <a href="${ctx}/panier">votre panier</a>.</p>
-            </c:if>
+            <%-- On ne peut pas ajouter plus que le stock du magasin, moins ce qui est déjà dans le panier. --%>
+            <c:set var="ajoutPossible" value="${jeu.quantiteStock - dansLePanier}"/>
+            <c:choose>
+                <c:when test="${ajoutPossible > 0}">
+                    <form class="achat" method="post" action="${ctx}/panier/ajouter">
+                        <input type="hidden" name="_csrf" value="${sessionScope.jetonCsrf}">
+                        <input type="hidden" name="idJeu" value="${jeu.idJeu}">
+                        <div class="champ">
+                            <label for="quantite">Quantité</label>
+                            <input type="number" id="quantite" name="quantite" value="1" min="1"
+                                   max="${ajoutPossible}" required inputmode="numeric">
+                        </div>
+                        <button class="bouton" type="submit">
+                            <svg class="icone" aria-hidden="true"><use href="#i-panier"/></svg>
+                            Ajouter au panier
+                        </button>
+                    </form>
+                    <c:if test="${dansLePanier > 0}">
+                        <p>Déjà ${dansLePanier} dans <a href="${ctx}/panier">votre panier</a>.</p>
+                    </c:if>
+                </c:when>
+                <c:otherwise>
+                    <p class="carton carton-kraft">
+                        Tous les exemplaires disponibles sont déjà dans <a href="${ctx}/panier">votre panier</a>.
+                    </p>
+                </c:otherwise>
+            </c:choose>
         </c:if>
 
         <dl class="caracteristiques">

@@ -117,7 +117,7 @@ site-web-sae301/
 │   │   └── session/       SessionUtilisateur : ce qui est rangé dans la HttpSession
 │   ├── src/main/resources/
 │   │   ├── application.properties
-│   │   └── static/        css/style.css, js/curseur.js, polices/, images/ (illustrations des jeux)
+│   │   └── static/        css/style.css, js/curseur.js, js/site.js, polices/, images/ (illustrations des jeux)
 │   └── src/main/webapp/WEB-INF/jsp/    pages JSP (+ fragments/ inclus, admin/)
 ├── docs/performance.md                 comment mesurer les temps de réponse et la montée en charge
 └── CREDITS.md                          licences des polices et origine des images
@@ -172,9 +172,13 @@ Exemple 1, « Ajouter au panier » sur la fiche d'un jeu :
 5. Côté serveur 1 : `CleApiInterceptor` vérifie la clé, `CatalogueApiController` appelle `CatalogueService`,
    qui lit le jeu par `JeuRepository` et renvoie un `JeuDto` converti en JSON.
 6. De retour au serveur 2 : le titre et le prix viennent du serveur 1 (jamais du formulaire) ;
-   `Panier.ajouterJeu` met à jour le panier rangé dans la `HttpSession`, quantité limitée au stock.
-7. Le contrôleur renvoie `redirect:/panier` (comme `redirect:/` du cours) avec un message « flash ».
-8. Le navigateur suit la redirection : `GET /panier` → `PanierController.afficher` → `panier.jsp`.
+   `Panier.ajouterJeu` met à jour le panier rangé dans la `HttpSession` ; la quantité totale de ce jeu
+   ne peut jamais dépasser son stock dans le magasin.
+7. Le contrôleur renvoie `redirect:/jeux/{id}` (la page d'où vient le clic, comme `redirect:/` du cours)
+   avec un message « flash » (« … a été ajouté à votre panier »).
+8. Le navigateur suit la redirection : `GET /jeux/{id}` → `CatalogueController.ficheJeu` → `fiche-jeu.jsp`.
+   Le message s'affiche dans une bulle fixée en bas à droite de l'écran, et `js/site.js` remet la page
+   à la position où était l'utilisateur avant le clic.
 
 Exemple 2, « Valider ma commande » :
 
@@ -228,7 +232,7 @@ Référence : diagramme de conception détaillée du dossier (§9 du résumé). 
 | `Utilisateur` (abstraite) | `entity/Utilisateur.java` | `id`, `login`, `password` (empreinte BCrypt, sans accesseur de lecture public), `dateInscription`, `consentementRgpd` (+ `dateConsentement`) ; `seConnecter`. `seDeconnecter` est fait par `SessionUtilisateur.deconnecter` (c'est la session qu'on détruit). |
 | `Client` | `entity/Client.java` | `nom`, `prenom`, `telephone`, `adresseLivraison`, `pointsFidelite` ; `validerPanier`, `consulterHistorique`, `deposerFicheDon`, `ajouterPoints`, `utiliserPoints` (refuse un solde négatif), `anonymiser` |
 | `Administrateur` | `entity/Administrateur.java` | ses actions (`reapprovisionner`, `modifierPrix`, `modifierSeuilAlerte`) sont dans `service/AdministrationService.java`, `validerDon` / `refuserDon` dans `service/ServiceDon.java` : le dossier demande d'éviter le « God Object » |
-| `Panier`, `LignePanier` | `panier/Panier.java`, `panier/LignePanier.java` | `ajouterJeu`, `modifierQuantite`, `retirerLigne`, `calculerTotal`, `vider`, `getLignes`, `getSousTotal`. Rangé dans la `HttpSession` (pas en base) pour servir aussi au visiteur. |
+| `Panier`, `LignePanier` | `panier/Panier.java`, `panier/LignePanier.java` | `ajouterJeu`, `modifierQuantite`, `retirerLigne`, `calculerTotal`, `vider`, `getLignes`, `getSousTotal` ; ajout : `mettreAJourStock` (la ligne garde le stock du jeu pour ne jamais le dépasser). Rangé dans la `HttpSession` (pas en base) pour servir aussi au visiteur. |
 | `Commande` | `entity/Commande.java` | `numero`, `dateCommande`, `statut`, `adresseLivraison`, `montantTotal` ; `changerStatut` (cycle de vie contrôlé), `calculerMontantTotal`, `calculerPointsGagnes`, `appliquerReductionPoints`, `getLignes` |
 | `LigneCommande` | `entity/LigneCommande.java` | `quantite`, `prixUnitaire`, `titreJeu` figés à l'achat + `idJeu` (référence au serveur 1, sans clé étrangère) |
 | `FicheDon` | `entity/FicheDon.java` | `idDon`, `titreJeu`, `etatJeuDon`, `estComplet`, `informationsComplementaires`, `nomImage`, `dateDepot`, `statut`, `contrepartie` ; `changerStatut`, `setContrepartie`. Ajouts du circuit de don : `editeur`, `prixAchat`, `piecesManquantes`, `prixValide`, `etiquetteSuivi`, plusieurs photos. |
@@ -286,8 +290,10 @@ Si l'équipe veut des lots : une interface `ElementCatalogue` avec `Jeu` (feuill
 
 ### Fidélité (`regles/ReglesFidelite.java`)
 
-- **10 points par euro entier payé**, crédités au **paiement** (commande `PAYEE`), calculés sur le
-  montant réellement payé (après réduction).
+- **10 points par euro payé, montant arrondi à l'euro supérieur** (décision des fondateurs de la boutique) :
+  25,98 € → 26 € → **260 points** ; 5,01 € → 6 € → **60 points** ; 25,00 € tout rond → 250 points
+  (`ReglesFidelite.pointsPour`, calcul en centimes pour éviter les erreurs d'arrondi).
+  Crédités au **paiement** (commande `PAYEE`), calculés sur le montant réellement payé (après réduction).
 - Paliers : **2 000 points = 10 €**, **5 000 points = 40 €** de réduction sur la commande, choisis
   à la validation ; les points sont retirés au paiement. Pas de péremption, pas de transfert entre clients.
 - Une réduction ne peut pas dépasser le montant de la commande.
@@ -360,8 +366,21 @@ un avis par client et par jeu.
 - Accessibilité : contrastes vérifiés (texte ≥ 4,5:1), focus visible, labels sur tous les champs, cibles
   de 44 px minimum, lien « Aller au contenu », site utilisable au clavier, mises en page pour mobile.
 - Les erreurs n'utilisent pas de rouge (hors palette) : fond sable, bordure épaisse et icône.
-- JavaScript : seulement `js/curseur.js` pour le double curseur « nombre de joueurs ». Sans JavaScript,
-  deux champs numériques font le même travail.
+- JavaScript (deux petits fichiers, le site fonctionne sans eux) :
+  - `js/curseur.js` : doubles curseurs **prix** et **nombre de joueurs** du catalogue ; sans JavaScript,
+    les champs numériques font le même travail ;
+  - `js/site.js` : garde la position dans la page après un formulaire (ajout au panier, quantité,
+    filtres…) au lieu de remonter en haut, et gère les bulles de message (bouton Fermer, disparition
+    des confirmations après 6 s ; les erreurs restent jusqu'à ce qu'on les ferme).
+- Messages après une action : **bulle flottante** fixée en bas à droite (pleine largeur sur mobile),
+  qui ne bouge pas quand on fait défiler la page.
+- Filtres du catalogue dans cet ordre : prix, nombre de joueurs, état, thème, type, âge. Les champs prix
+  et joueurs sont pré-remplis avec les bornes du **catalogue entier** (prix le plus bas / le plus haut
+  arrondis à l'euro, joueurs minimum / maximum), envoyées par le serveur 1 dans la même réponse
+  que les jeux. Des bornes laissées telles quelles ne comptent pas comme un filtre.
+- Panier : quantité de chaque jeu limitée à son **stock dans le magasin** (un jeu d'occasion en un seul
+  exemplaire ne peut pas passer à 2) ; le stock est redemandé au serveur 1 à chaque changement de quantité.
+  « Vider le panier » demande une confirmation (élément `<details>`, sans JavaScript).
 - Fragments communs inclus dans chaque page : `fragments/entete.jspf`, `pied.jspf`, `carte-jeu.jspf`, `stock.jspf`...
 
 ### Images des jeux : à remplacer
@@ -386,7 +405,7 @@ par l'administrateur sans nom d'image affiche `a-venir.svg`.
 
 ## 9. Tests
 
-`./gradlew test` lance **107 tests** (55 pour le serveur 1, 52 pour le serveur 2) ; tous passent.
+`./gradlew test` lance **112 tests** (55 pour le serveur 1, 57 pour le serveur 2) ; tous passent.
 JUnit 5, Mockito (`@MockitoBean` pour remplacer le serveur 1 dans les tests du serveur 2), MockMvc pour les contrôleurs.
 
 ### Serveur 1
@@ -403,15 +422,15 @@ JUnit 5, Mockito (`@MockitoBean` pour remplacer le serveur 1 dans les tests du s
 
 ### Serveur 2
 
-- `PanierTest`, `CommandeTest`, `ClientTest` : quantités, totaux au centime, cycle de vie du statut, copie titre/prix, points (ajout, retrait, solde négatif refusé), BCrypt, anonymisation.
+- `PanierTest`, `CommandeTest`, `ClientTest` : quantités jamais au-dessus du stock (occasion à 1 exemplaire), stock qui baisse → panier réduit, points arrondis à l'euro supérieur (25,98 € → 260, 5,01 € → 60, 25,00 € → 250), totaux au centime, cycle de vie du statut, copie titre/prix, points (ajout, retrait, solde négatif refusé), BCrypt, anonymisation.
 - `RecompenseTest`, `ReglesFidelite` via `CommandeTest` : 50 % × 10 pour un don complet, forfait 50 points, choix de la stratégie par la fabrique ; 10 points/€, paliers 2 000 et 5 000.
-- `FormulairesTest` : chaque champ d'inscription en erreur a son message, recherche incohérente, pièces manquantes exigées.
+- `FormulairesTest` : bornes des curseurs non comptées comme filtres, chaque champ d'inscription en erreur a son message, recherche incohérente, pièces manquantes exigées.
 - `StockagePhotosServiceTest` : photo valide renommée en UUID, faux fichier image refusé, trop de photos ou trop lourde, noms dangereux (`../`) ignorés.
 - `RepositoriesTest` : héritage Client/Administrateur dans une table, « a acheté ce jeu », ventes par jeu, note moyenne.
 - `CommandeServiceTest` (serveur 1 simulé) : commande créée avec le prix du serveur 1, stock insuffisant → panier ajusté, palier sans assez de points refusé avant tout appel, paiement (points), annulation rend le stock, commande d'un autre client invisible.
 - `ServiceDonTest` : dépôt avec étiquette, validation complète, forfait, refus, prix validé obligatoire.
 - `CatalogueClientTest` : serveur 1 arrêté → exception claire.
-- `ControleursTest` (MockMvc) : accueil et catalogue, filtre incohérent sans erreur, lien invalide redirigé, serveur 1 arrêté → page claire, ajout au panier en session, POST sans CSRF refusé, pages client et admin protégées, connexion, inscription invalide réaffichée, suppression par GET impossible.
+- `ControleursTest` (MockMvc) : accueil et catalogue, filtre incohérent sans erreur, lien invalide redirigé, serveur 1 arrêté → page claire, ajout au panier en session, POST sans CSRF refusé, pages client et admin protégées, connexion, inscription invalide réaffichée, suppression par GET impossible, quantité du panier limitée au stock, bornes des curseurs.
 
 ### Parcours vérifiés à la main dans un navigateur (les deux serveurs lancés)
 
@@ -466,7 +485,7 @@ porte un commentaire `HORS COURS : pourquoi, et comment ça marche`.
 | Cookie `HttpOnly` / `SameSite` | `PageController`, `application.properties` | cookies non lisibles par un script |
 | JSTL `fmt` / `fn` | JSP | prix au format français (12,99 €), dates, échappement |
 | Polices hébergées (`@font-face`) | `style.css`, `static/polices/` | pas d'appel à un site extérieur (RGPD) |
-| Petit JavaScript | `js/curseur.js` | double curseur ; le site marche sans |
+| Petit JavaScript (`sessionStorage`, `scrollTo`) | `js/curseur.js`, `js/site.js` | doubles curseurs, position gardée après un envoi, bulles de message ; le site marche sans |
 
 Note technique : la JSTL apporte d'anciennes versions des API EL et Servlet ; elles sont exclues dans
 `serveur2-boutique/build.gradle` pour que les JSP utilisent celles de Tomcat 11 (sinon les `record`
@@ -501,3 +520,6 @@ rangé dans `docs/Resume dossier SAE301.md`.
 20. Les commandes de démonstration du `DataSeeder` du serveur 2 **ne décrémentent pas** le stock du serveur 1 (les deux bases sont remplies séparément).
 21. **Cartes cadeaux** : non implémentées (statut « à clarifier » dans le dossier). **Location, transfert de points, déductions en cascade, démo jouable** : rejetés par le dossier, non faits.
 22. **Images** provisoires en SVG (voir §8).
+23. **Points de fidélité arrondis à l'euro supérieur** (25,98 € → 260 points) : demande des fondateurs de la boutique,
+    le dossier disait seulement « 10 points par euro dépensé ».
+24. **Quantité d'un jeu dans le panier limitée à son stock** (plus de plafond fixe de 10 exemplaires).

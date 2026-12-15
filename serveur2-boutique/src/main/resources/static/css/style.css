@@ -347,6 +347,94 @@ a:hover {
     margin-top: 0.15rem;
 }
 
+/* ------------------------------------------------------------------ bulles de message (fixées à l'écran) */
+
+/* Coin bas droit de la fenêtre : la bulle ne bouge pas quand la page défile. */
+.bulles {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: min(24rem, calc(100vw - 2rem));
+}
+
+.bulle {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 0.85rem 0.75rem 0.85rem 1rem;
+    border: 2px solid var(--vert-foret);
+    border-left-width: 8px;
+    border-radius: var(--rayon);
+    background: var(--beige);
+    color: var(--vert-foret);
+    font-weight: 700;
+    box-shadow: 0 6px 0 var(--vert-foret);
+    animation: bulle-entree 0.25s ease-out;
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+.bulle p {
+    flex: 1;
+    margin: 0;
+}
+
+.bulle .icone {
+    flex: none;
+    margin-top: 0.15rem;
+}
+
+.bulle-succes {
+    border-left-color: var(--vert-sauge);
+}
+
+.bulle-erreur {
+    background: var(--sable);
+}
+
+.bulle-sortie {
+    opacity: 0;
+    transform: translateY(0.75rem);
+}
+
+.bulle-fermer {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -0.6rem -0.25rem -0.6rem 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--rayon);
+    background: transparent;
+    color: var(--vert-foret);
+    cursor: pointer;
+}
+
+.bulle-fermer:hover {
+    background: rgba(31, 61, 43, 0.1);
+}
+
+.bulle-fermer[hidden] {
+    display: none;
+}
+
+@keyframes bulle-entree {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
 /* ------------------------------------------------------------------ boutons */
 
 .bouton {
@@ -1540,4 +1628,52 @@ details summary {
 .formulaire-ligne input[type="date"] {
     width: auto;
     min-height: 44px;
+}
+
+/* Tri du catalogue : libellé, liste et bouton « Trier » restent sur la même ligne. */
+.formulaire-tri {
+    flex-wrap: nowrap;
+}
+
+.formulaire-tri select {
+    width: auto;
+    min-height: 44px;
+}
+
+.formulaire-tri .bouton {
+    flex: none;
+}
+
+/* Panier : confirmation avant de le vider (fonctionne sans JavaScript, avec <details>). */
+.confirmation > summary {
+    display: inline-flex;
+    list-style: none;
+    cursor: pointer;
+}
+
+.confirmation > summary::-webkit-details-marker {
+    display: none;
+}
+
+.confirmation[open] > summary {
+    display: none;
+}
+
+.confirmation-boite {
+    padding: 1rem;
+    border: 2px solid var(--vert-foret);
+    border-left-width: 8px;
+    border-radius: var(--rayon);
+    background: var(--sable);
+}
+
+.confirmation-boite p {
+    margin: 0 0 0.75rem;
+    font-weight: 700;
+}
+
+.quantite-aide {
+    display: block;
+    width: 100%;
+    font-size: 0.875rem;
 }

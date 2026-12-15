@@ -56,7 +56,7 @@
             </c:forEach>
         </ul>
         <p><strong>Total avant réduction : <fmt:formatNumber value="${panier.total}" type="currency" currencyCode="EUR"/></strong></p>
-        <p>Points gagnés une fois la commande payée : environ ${pointsEstimes} (10 points par euro payé).</p>
+        <p>Points gagnés une fois la commande payée : environ ${pointsEstimes} (10 points par euro payé, arrondi à l'euro supérieur).</p>
     </div>
 </div>
 

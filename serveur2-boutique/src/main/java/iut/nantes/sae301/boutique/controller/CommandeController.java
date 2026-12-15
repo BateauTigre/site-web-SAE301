@@ -127,6 +127,6 @@ public class CommandeController {
                 && ReglesFidelite.PALIER_1_REDUCTION < total);
         model.addAttribute("palier2Possible", client.getPointsFidelite() >= ReglesFidelite.PALIER_2_POINTS
                 && ReglesFidelite.PALIER_2_REDUCTION < total);
-        model.addAttribute("pointsEstimes", (int) Math.floor(total) * ReglesFidelite.POINTS_PAR_EURO);
+        model.addAttribute("pointsEstimes", ReglesFidelite.pointsPour(total));
     }
 }

@@ -20,10 +20,13 @@ class CommandeTest {
     }
 
     @Test
-    void dixPointsParEuroEntierPaye() {
-        Commande commande = commandeDe(34.99, 2); // 69,98 €
+    void dixPointsParEuroArrondiALEuroSuperieur() {
+        Commande commande = commandeDe(34.99, 2); // 69,98 € -> 70 € -> 700 points
         assertEquals(69.98, commande.getMontantTotal(), 0.001);
-        assertEquals(690, commande.calculerPointsGagnes());
+        assertEquals(700, commande.calculerPointsGagnes());
+        assertEquals(260, commandeDe(12.99, 2).calculerPointsGagnes(), "25,98 € -> 260 points");
+        assertEquals(60, commandeDe(5.01, 1).calculerPointsGagnes(), "5,01 € -> 60 points");
+        assertEquals(250, commandeDe(12.50, 2).calculerPointsGagnes(), "25,00 € tout rond -> 250 points");
     }
 
     @Test
@@ -32,7 +35,7 @@ class CommandeTest {
         assertEquals(10.0, commande.appliquerReductionPoints(2000));
         assertEquals(59.98, commande.getMontantTotal(), 0.001);
         assertEquals(2000, commande.getPointsUtilises());
-        assertEquals(590, commande.calculerPointsGagnes(), "les points se calculent sur le montant payé");
+        assertEquals(600, commande.calculerPointsGagnes(), "les points se calculent sur le montant payé (59,98 €)");
     }
 
     @Test
@@ -64,7 +67,7 @@ class CommandeTest {
     void validerPanierCopieTitresEtPrix() {
         Client client = client();
         Panier panier = new Panier();
-        panier.ajouterJeu(19L, "Carcassonne", "NEUF", null, 34.99, 1);
+        panier.ajouterJeu(19L, "Carcassonne", "NEUF", null, 34.99, 1, 10);
         Commande commande = client.validerPanier(panier, "CMD-1");
         assertEquals(1, commande.getLignes().size());
         assertEquals("Carcassonne", commande.getLignes().get(0).getTitreJeu());

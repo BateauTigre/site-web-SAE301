@@ -51,7 +51,7 @@ class ControleursTest {
 
     @BeforeEach
     void catalogueSimule() {
-        when(catalogueClient.rechercher(any())).thenReturn(new CatalogueReponse(List.of(azul), List.of("Plateau"), List.of("TUILES")));
+        when(catalogueClient.rechercher(any())).thenReturn(new CatalogueReponse(List.of(azul), List.of("Plateau"), List.of("TUILES"), 9.99, 39.99, 1, 18));
         when(catalogueClient.jeu(47L)).thenReturn(Optional.of(azul));
         when(catalogueClient.jeu(999L)).thenReturn(Optional.empty());
     }
@@ -107,6 +107,31 @@ class ControleursTest {
         mockMvc.perform(post("/panier/ajouter").session(session).param("_csrf", JETON).param("idJeu", "47").param("quantite", "x"))
                 .andExpect(flash().attributeExists("messageErreur"));
         org.junit.jupiter.api.Assertions.assertEquals(2, SessionUtilisateur.panier(session).quantiteDe(47L));
+    }
+
+    @Test
+    void quantiteDuPanierLimiteeAuStockDuMagasin() throws Exception {
+        MockHttpSession session = session(null); // Azul simulé : 12 exemplaires
+        mockMvc.perform(post("/panier/ajouter").session(session).param("_csrf", JETON).param("idJeu", "47").param("quantite", "50"))
+                .andExpect(flash().attributeExists("messageErreur"));
+        org.junit.jupiter.api.Assertions.assertEquals(12, SessionUtilisateur.panier(session).quantiteDe(47L));
+        mockMvc.perform(post("/panier/ajouter").session(session).param("_csrf", JETON).param("idJeu", "47"))
+                .andExpect(flash().attribute("messageErreur", org.hamcrest.Matchers.containsString("déjà dans votre panier")));
+        mockMvc.perform(post("/panier/modifier").session(session).param("_csrf", JETON).param("idJeu", "47").param("quantite", "13"))
+                .andExpect(redirectedUrl("/panier")).andExpect(flash().attributeExists("messageErreur"));
+        org.junit.jupiter.api.Assertions.assertEquals(12, SessionUtilisateur.panier(session).quantiteDe(47L));
+    }
+
+    @Test
+    void catalogueDonneLesBornesDesCurseurs() throws Exception {
+        mockMvc.perform(get("/catalogue").param("prixMin", "9").param("prixMax", "40"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("prixPlancher", 9))
+                .andExpect(model().attribute("prixPlafond", 40))
+                .andExpect(model().attribute("joueursPlafond", 18))
+                // 9 € et 40 € sont les bornes : ce n'est pas un vrai filtre, les champs sont vidés
+                .andExpect(model().attribute("recherche", hasProperty("prixMin", nullValue())))
+                .andExpect(model().attribute("recherche", hasProperty("prixMax", nullValue())));
     }
 
     @Test

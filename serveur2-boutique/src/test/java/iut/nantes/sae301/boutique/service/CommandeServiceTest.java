@@ -48,7 +48,7 @@ class CommandeServiceTest {
         client = clientRepository.save(new Client("test-" + System.nanoTime() + "@exemple.fr", "x", true,
                 "Test", "Camille", null, "1 rue A"));
         panier = new Panier();
-        panier.ajouterJeu(19L, "Carcassonne", "NEUF", null, 34.99, 2);
+        panier.ajouterJeu(19L, "Carcassonne", "NEUF", null, 34.99, 2, 10);
     }
 
     @Test
@@ -92,8 +92,8 @@ class CommandeServiceTest {
 
         assertNull(commandeService.payer(commande.getNumero(), client.getId()));
         assertEquals(StatutCommande.PAYEE, commande.getStatut());
-        assertEquals(590, commande.getPointsGagnes());
-        assertEquals(2500 - 2000 + 590, client.getPointsFidelite());
+        assertEquals(600, commande.getPointsGagnes());
+        assertEquals(2500 - 2000 + 600, client.getPointsFidelite());
         assertNotNull(commandeService.payer(commande.getNumero(), client.getId()), "pas de double paiement");
     }
 

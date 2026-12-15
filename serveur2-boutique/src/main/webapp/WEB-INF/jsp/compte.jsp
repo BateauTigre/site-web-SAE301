@@ -41,7 +41,7 @@
     <div class="jauge" role="img" aria-label="${client.pointsFidelite} points sur ${palier2}">
         <span style="width: ${client.pointsFidelite >= palier2 ? 100 : client.pointsFidelite * 100 / palier2}%"></span>
     </div>
-    <p>10 points par euro payé ; les dons de jeux rapportent aussi des points.</p>
+    <p>10 points par euro payé (montant arrondi à l'euro supérieur) ; les dons de jeux rapportent aussi des points.</p>
 </section>
 
 <section aria-labelledby="titre-commandes">

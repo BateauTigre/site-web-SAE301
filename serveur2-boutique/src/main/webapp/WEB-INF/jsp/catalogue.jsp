@@ -14,25 +14,48 @@
     <form class="filtres tapis" method="get" action="${ctx}/catalogue" aria-labelledby="titre-filtres">
         <h2 id="titre-filtres">Filtrer</h2>
 
+        <%-- Les champs sont pré-remplis avec les bornes du catalogue entier (prix le plus bas / le plus haut,
+             nombre de joueurs minimum / maximum), calculées par le serveur 1. --%>
+        <fieldset>
+            <legend>Prix (€)</legend>
+            <div class="paire">
+                <div>
+                    <label for="prixMin">De</label>
+                    <input type="number" id="prixMin" name="prixMin" min="${prixPlancher}" max="${prixPlafond}" step="0.01" inputmode="decimal"
+                           value="<c:out value='${empty recherche.prixMin ? prixPlancher : recherche.prixMin}'/>">
+                </div>
+                <div>
+                    <label for="prixMax">À</label>
+                    <input type="number" id="prixMax" name="prixMax" min="${prixPlancher}" max="${prixPlafond}" step="0.01" inputmode="decimal"
+                           value="<c:out value='${empty recherche.prixMax ? prixPlafond : recherche.prixMax}'/>">
+                </div>
+            </div>
+            <%-- Double curseur : affiché seulement si JavaScript fonctionne (curseur.js) --%>
+            <div class="curseur-double" data-min="prixMin" data-max="prixMax" hidden>
+                <div class="piste"></div>
+                <input type="range" min="${prixPlancher}" max="${prixPlafond}" step="1" aria-label="Prix minimum" tabindex="-1">
+                <input type="range" min="${prixPlancher}" max="${prixPlafond}" step="1" aria-label="Prix maximum" tabindex="-1">
+            </div>
+        </fieldset>
+
         <fieldset>
             <legend>Nombre de joueurs</legend>
             <div class="paire">
                 <div>
                     <label for="joueursMin">Au moins</label>
-                    <input type="number" id="joueursMin" name="joueursMin" min="1" max="20" inputmode="numeric"
-                           value="<c:out value='${recherche.joueursMin}'/>">
+                    <input type="number" id="joueursMin" name="joueursMin" min="${joueursPlancher}" max="${joueursPlafond}" inputmode="numeric"
+                           value="<c:out value='${empty recherche.joueursMin ? joueursPlancher : recherche.joueursMin}'/>">
                 </div>
                 <div>
                     <label for="joueursMax">Au plus</label>
-                    <input type="number" id="joueursMax" name="joueursMax" min="1" max="20" inputmode="numeric"
-                           value="<c:out value='${recherche.joueursMax}'/>">
+                    <input type="number" id="joueursMax" name="joueursMax" min="${joueursPlancher}" max="${joueursPlafond}" inputmode="numeric"
+                           value="<c:out value='${empty recherche.joueursMax ? joueursPlafond : recherche.joueursMax}'/>">
                 </div>
             </div>
-            <%-- Double curseur : affiché seulement si JavaScript fonctionne (curseur.js) --%>
             <div class="curseur-double" data-min="joueursMin" data-max="joueursMax" hidden>
                 <div class="piste"></div>
-                <input type="range" min="1" max="20" aria-label="Nombre minimum de joueurs" tabindex="-1">
-                <input type="range" min="1" max="20" aria-label="Nombre maximum de joueurs" tabindex="-1">
+                <input type="range" min="${joueursPlancher}" max="${joueursPlafond}" step="1" aria-label="Nombre minimum de joueurs" tabindex="-1">
+                <input type="range" min="${joueursPlancher}" max="${joueursPlafond}" step="1" aria-label="Nombre maximum de joueurs" tabindex="-1">
             </div>
         </fieldset>
 
@@ -49,16 +72,6 @@
                 </label>
             </div>
         </fieldset>
-
-        <div class="champ">
-            <label for="age">Âge du plus jeune joueur</label>
-            <select id="age" name="age">
-                <option value="">Tous les âges</option>
-                <c:forEach items="${ages}" var="a">
-                    <option value="${a}" ${recherche.age == a ? 'selected' : ''}>${a} ans</option>
-                </c:forEach>
-            </select>
-        </div>
 
         <div class="champ">
             <label for="theme">Thème</label>
@@ -80,21 +93,15 @@
             </select>
         </div>
 
-        <fieldset>
-            <legend>Prix (€)</legend>
-            <div class="paire">
-                <div>
-                    <label for="prixMin">De</label>
-                    <input type="number" id="prixMin" name="prixMin" min="0" step="0.01" inputmode="decimal"
-                           value="<c:out value='${recherche.prixMin}'/>">
-                </div>
-                <div>
-                    <label for="prixMax">À</label>
-                    <input type="number" id="prixMax" name="prixMax" min="0" step="0.01" inputmode="decimal"
-                           value="<c:out value='${recherche.prixMax}'/>">
-                </div>
-            </div>
-        </fieldset>
+        <div class="champ">
+            <label for="age">Âge du plus jeune joueur</label>
+            <select id="age" name="age">
+                <option value="">Tous les âges</option>
+                <c:forEach items="${ages}" var="a">
+                    <option value="${a}" ${recherche.age == a ? 'selected' : ''}>${a} ans</option>
+                </c:forEach>
+            </select>
+        </div>
 
         <input type="hidden" name="tri" value="<c:out value='${recherche.tri}'/>">
         <div class="actions">
@@ -114,7 +121,7 @@
         </c:if>
         <div class="resultats-entete">
             <p id="titre-resultats" role="status">${fn:length(jeux)} jeu${fn:length(jeux) > 1 ? 'x' : ''}</p>
-            <form class="formulaire-ligne" method="get" action="${ctx}/catalogue">
+            <form class="formulaire-ligne formulaire-tri" method="get" action="${ctx}/catalogue">
                 <%-- On recopie les filtres pour que le changement de tri les garde. --%>
                 <c:forEach items="${paramValues}" var="p">
                     <c:if test="${p.key != 'tri'}">

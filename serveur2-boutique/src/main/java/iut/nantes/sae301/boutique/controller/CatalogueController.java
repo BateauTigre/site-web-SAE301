@@ -42,6 +42,19 @@ public class CatalogueController {
         } else {
             reponse = catalogueClient.rechercher(recherche);
         }
+        // Bornes des curseurs (tout le catalogue) : prix arrondis à l'euro inférieur / supérieur.
+        int prixPlancher = reponse.prixMinimum() == null ? 0 : (int) Math.floor(reponse.prixMinimum());
+        int prixPlafond = reponse.prixMaximum() == null ? 100 : (int) Math.ceil(reponse.prixMaximum());
+        int joueursPlancher = reponse.joueursMinimum() == null ? 1 : reponse.joueursMinimum();
+        int joueursPlafond = reponse.joueursMaximum() == null ? RechercheFormulaire.JOUEURS_MAX
+                : Math.min(reponse.joueursMaximum(), RechercheFormulaire.JOUEURS_MAX);
+        if (erreur == null) {
+            recherche.ignorerBornes(prixPlancher, prixPlafond, joueursPlancher, joueursPlafond);
+        }
+        model.addAttribute("prixPlancher", prixPlancher);
+        model.addAttribute("prixPlafond", prixPlafond);
+        model.addAttribute("joueursPlancher", joueursPlancher);
+        model.addAttribute("joueursPlafond", joueursPlafond);
         model.addAttribute("jeux", reponse.jeux());
         model.addAttribute("categories", reponse.categories());
         model.addAttribute("formats", reponse.formats());

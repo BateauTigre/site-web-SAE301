@@ -4,7 +4,9 @@ package iut.nantes.sae301.boutique.regles;
  * Toutes les valeurs chiffrées du programme de fidélité et des dons, réunies à UN seul endroit
  * pour pouvoir les changer facilement quand l'équipe les aura confirmées.
  *
- * Version finale du dossier : 10 points par euro dépensé (commandes payées) ;
+ * Version finale du dossier : 10 points par euro dépensé (commandes payées) ; décision des clients
+ * (fondateurs de la boutique) : le montant est arrondi à l'euro SUPÉRIEUR (25,98 € -> 26 € -> 260 points ;
+ * 5,01 € -> 6 € -> 60 points ; 25,00 € -> 250 points) ;
  * 2000 points = 10 € de réduction ; 5000 points = 40 € ; points dépensés supprimés ;
  * pas de péremption, pas de transfert.
  * Dons : complet et conforme = 50 % du prix validé, converti en points au même taux qu'un achat
@@ -46,6 +48,20 @@ public final class ReglesFidelite {
         }
         throw new IllegalArgumentException("Seuls les paliers de " + PALIER_1_POINTS + " et "
                 + PALIER_2_POINTS + " points peuvent être utilisés.");
+    }
+
+    /**
+     * Points gagnés pour un montant payé : 10 points par euro, montant arrondi à l'euro supérieur.
+     * On compte en centimes (entiers) pour éviter les erreurs d'arrondi des double
+     * (25,00 € ne doit pas devenir 25,0000001 € puis 26 €).
+     */
+    public static int pointsPour(double montantPaye) {
+        if (montantPaye <= 0) {
+            return 0;
+        }
+        long centimes = Math.round(montantPaye * 100.0);
+        long eurosArrondisAuDessus = (centimes + 99) / 100;
+        return (int) eurosArrondisAuDessus * POINTS_PAR_EURO;
     }
 
     /** Arrondi au centime (les montants sont des Double, comme dans le diagramme). */

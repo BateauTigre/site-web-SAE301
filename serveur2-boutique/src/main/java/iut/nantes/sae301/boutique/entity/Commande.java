@@ -102,9 +102,9 @@ public class Commande {
         return montantTotal;
     }
 
-    /** 10 points par euro entier payé (montant après réduction). */
+    /** 10 points par euro payé, montant (après réduction) arrondi à l'euro supérieur. */
     public int calculerPointsGagnes() {
-        return (int) Math.floor(montantTotal) * ReglesFidelite.POINTS_PAR_EURO;
+        return ReglesFidelite.pointsPour(montantTotal);
     }
 
     /**

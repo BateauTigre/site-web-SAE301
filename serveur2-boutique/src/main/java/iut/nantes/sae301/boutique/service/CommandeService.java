@@ -220,11 +220,10 @@ public class CommandeService {
             for (Map.Entry<Long, Integer> entree : disponibles.entrySet()) {
                 String titre = titreDans(panier, entree.getKey());
                 int dispo = Math.max(0, entree.getValue());
+                panier.mettreAJourStock(entree.getKey(), dispo);
                 if (dispo == 0) {
-                    panier.retirerLigne(entree.getKey());
                     message.append("« ").append(titre).append(" » n'est plus disponible et a été retiré. ");
                 } else {
-                    panier.modifierQuantite(entree.getKey(), Math.min(dispo, Panier.QUANTITE_MAX_PAR_JEU));
                     message.append("« ").append(titre).append(" » : il ne reste que ").append(dispo)
                             .append(" exemplaire(s), la quantité a été ajustée. ");
                 }

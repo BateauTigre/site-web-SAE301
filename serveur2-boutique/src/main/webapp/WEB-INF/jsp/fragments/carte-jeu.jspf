@@ -16,15 +16,24 @@
         <div class="boite-bas">
             <span class="prix"><fmt:formatNumber value="${jeu.prix}" type="currency" currencyCode="EUR"/></span>
             <c:if test="${not jeu.enRupture() and not estAdmin}">
-                <form method="post" action="${ctx}/panier/ajouter">
-                    <input type="hidden" name="_csrf" value="${sessionScope.jetonCsrf}">
-                    <input type="hidden" name="idJeu" value="${jeu.idJeu}">
-                    <input type="hidden" name="retour" value="<c:out value='${retourCarte}'/>">
-                    <button class="bouton bouton-ajout" type="submit">
-                        <svg class="icone" aria-hidden="true"><use href="#i-panier"/></svg>
-                        Ajouter<span class="visuellement-cache"> « <c:out value="${jeu.titre}"/> » au panier</span>
-                    </button>
-                </form>
+                <c:set var="auPanier" value="${empty sessionScope.panier ? 0 : sessionScope.panier.quantiteDe(jeu.idJeu)}"/>
+                <c:choose>
+                    <c:when test="${auPanier < jeu.quantiteStock}">
+                        <form method="post" action="${ctx}/panier/ajouter">
+                            <input type="hidden" name="_csrf" value="${sessionScope.jetonCsrf}">
+                            <input type="hidden" name="idJeu" value="${jeu.idJeu}">
+                            <input type="hidden" name="retour" value="<c:out value='${retourCarte}'/>">
+                            <button class="bouton bouton-ajout" type="submit">
+                                <svg class="icone" aria-hidden="true"><use href="#i-panier"/></svg>
+                                Ajouter<span class="visuellement-cache"> « <c:out value="${jeu.titre}"/> » au panier</span>
+                            </button>
+                        </form>
+                    </c:when>
+                    <c:otherwise>
+                        <%-- Tout le stock est déjà dans le panier : plus de bouton d'ajout. --%>
+                        <a class="statut" href="${ctx}/panier">Dans le panier<span class="visuellement-cache"> : tous les exemplaires de « <c:out value="${jeu.titre}"/> »</span></a>
+                    </c:otherwise>
+                </c:choose>
             </c:if>
         </div>
     </div>

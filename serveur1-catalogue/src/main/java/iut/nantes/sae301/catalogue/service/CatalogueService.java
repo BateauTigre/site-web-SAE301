@@ -45,12 +45,34 @@ public class CatalogueService {
      */
     @Transactional(readOnly = true)
     public CatalogueReponse rechercher(CritereFiltre filtre, CritereTri tri) {
-        Catalogue catalogue = new Catalogue(jeuRepository.findAllAvecDetails());
+        List<Jeu> tousLesJeux = jeuRepository.findAllAvecDetails();
+        Catalogue catalogue = new Catalogue(tousLesJeux);
         List<JeuDto> jeux = new ArrayList<>();
         for (Jeu jeu : catalogue.filtrerEtTrier(filtre, tri)) {
             jeux.add(ConvertisseurJeu.versDto(jeu, false));
         }
-        return new CatalogueReponse(jeux, libellesCategories(), nomsFormats());
+        // Bornes des curseurs : calculées sur tout le catalogue (pas seulement sur les jeux trouvés),
+        // pour que les curseurs gardent la même échelle quels que soient les filtres choisis.
+        Double prixMinimum = null;
+        Double prixMaximum = null;
+        Integer joueursMinimum = null;
+        Integer joueursMaximum = null;
+        for (Jeu jeu : tousLesJeux) {
+            if (prixMinimum == null || jeu.getPrix() < prixMinimum) {
+                prixMinimum = jeu.getPrix();
+            }
+            if (prixMaximum == null || jeu.getPrix() > prixMaximum) {
+                prixMaximum = jeu.getPrix();
+            }
+            if (joueursMinimum == null || jeu.getNbJoueursMin() < joueursMinimum) {
+                joueursMinimum = jeu.getNbJoueursMin();
+            }
+            if (joueursMaximum == null || jeu.getNbJoueursMax() > joueursMaximum) {
+                joueursMaximum = jeu.getNbJoueursMax();
+            }
+        }
+        return new CatalogueReponse(jeux, libellesCategories(), nomsFormats(),
+                prixMinimum, prixMaximum, joueursMinimum, joueursMaximum);
     }
 
     /** Fiche complète d'un jeu (avec ses extensions). */

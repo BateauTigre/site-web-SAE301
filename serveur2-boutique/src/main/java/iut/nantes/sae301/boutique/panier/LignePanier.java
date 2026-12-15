@@ -8,6 +8,7 @@ import java.io.Serializable;
  * Ligne du panier (diagramme : LignePanier). Elle garde une copie des informations du jeu
  * (titre, prix, image) pour afficher le panier sans rappeler le serveur 1 à chaque page.
  * Le prix définitif est celui renvoyé par le serveur 1 au moment de la réservation.
+ * Elle garde aussi le stock disponible, pour ne jamais laisser mettre plus d'exemplaires qu'il n'y en a.
  */
 public class LignePanier implements Serializable {
 
@@ -17,14 +18,18 @@ public class LignePanier implements Serializable {
     private final String nomImage;
     private Double prixUnitaire;
     private int quantite;
+    /** Exemplaires disponibles au serveur 1 lors du dernier contact : la quantité ne peut pas le dépasser. */
+    private int stockDisponible;
 
-    public LignePanier(Long idJeu, String titre, String etat, String nomImage, Double prixUnitaire, int quantite) {
+    public LignePanier(Long idJeu, String titre, String etat, String nomImage, Double prixUnitaire, int quantite,
+                       int stockDisponible) {
         this.idJeu = idJeu;
         this.titre = titre;
         this.etat = etat;
         this.nomImage = nomImage;
         this.prixUnitaire = prixUnitaire;
         this.quantite = quantite;
+        this.stockDisponible = stockDisponible;
     }
 
     public double getSousTotal() {
@@ -61,5 +66,14 @@ public class LignePanier implements Serializable {
 
     void setQuantite(int quantite) {
         this.quantite = quantite;
+    }
+
+    /** Quantité maximale de cette ligne = stock du jeu dans le magasin (utilisé par la JSP du panier). */
+    public int getQuantiteMax() {
+        return stockDisponible;
+    }
+
+    void setStockDisponible(int stockDisponible) {
+        this.stockDisponible = stockDisponible;
     }
 }

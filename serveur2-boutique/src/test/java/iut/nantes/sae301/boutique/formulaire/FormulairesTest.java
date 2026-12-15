@@ -74,4 +74,18 @@ class FormulairesTest {
         d.setEtat("NEUF_INCONNU");
         assertTrue(d.valider().containsKey("etat"));
     }
+
+    @Test
+    void valeursEgalesAuxBornesNeFiltrentPas() {
+        RechercheFormulaire recherche = new RechercheFormulaire();
+        recherche.setPrixMin("4");
+        recherche.setPrixMax("60");
+        recherche.setJoueursMin("2");
+        recherche.setJoueursMax("18");
+        recherche.ignorerBornes(4, 60, 1, 18);
+        assertNull(recherche.getPrixMin());
+        assertNull(recherche.getPrixMax());
+        assertEquals("2", recherche.getJoueursMin(), "2 joueurs minimum est un vrai filtre");
+        assertNull(recherche.getJoueursMax());
+    }
 }

@@ -75,6 +75,30 @@ public class RechercheFormulaire {
     }
 
     /** Pour cocher les cases dans la JSP : ${recherche.etatCoche('NEUF')}. */
+    /**
+     * Les champs prix et joueurs sont pré-remplis avec les bornes du catalogue (prix le plus bas, etc.).
+     * Une valeur égale à la borne (ou au-delà) ne filtre rien : on la vide, pour que la page ne
+     * la compte pas comme un filtre actif (lien « Effacer les filtres »). Le résultat ne change pas.
+     */
+    public void ignorerBornes(int prixPlancher, int prixPlafond, int joueursPlancher, int joueursPlafond) {
+        Double pMin = Saisie.decimal(prixMin);
+        if (pMin != null && pMin <= prixPlancher) {
+            prixMin = null;
+        }
+        Double pMax = Saisie.decimal(prixMax);
+        if (pMax != null && pMax >= prixPlafond) {
+            prixMax = null;
+        }
+        Integer jMin = Saisie.entier(joueursMin);
+        if (jMin != null && jMin <= joueursPlancher) {
+            joueursMin = null;
+        }
+        Integer jMax = Saisie.entier(joueursMax);
+        if (jMax != null && jMax >= joueursPlafond) {
+            joueursMax = null;
+        }
+    }
+
     public boolean etatCoche(String valeur) {
         return etat.contains(valeur);
     }
