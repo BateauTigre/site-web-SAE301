@@ -36,6 +36,9 @@ public record JeuDto(
     /** Seuil sous lequel le site affiche le nombre exact d'exemplaires (règle du dossier). */
     public static final int SEUIL_VISIBILITE_STOCK = 5;
 
+    /** Image affichée pour un jeu ajouté sans illustration. */
+    public static final String IMAGE_PAR_DEFAUT = "a-venir.svg";
+
     /** Vrai si plus aucun exemplaire n'est disponible. */
     public boolean enRupture() {
         return quantiteStock == null || quantiteStock <= 0;
@@ -55,5 +58,10 @@ public record JeuDto(
             return nbJoueursMin + (nbJoueursMin == 1 ? " joueur" : " joueurs");
         }
         return nbJoueursMin + " à " + nbJoueursMax + " joueurs";
+    }
+
+    /** Nom du fichier image à afficher : l'image du jeu, ou une image générique s'il n'en a pas. */
+    public String image() {
+        return nomImage == null || nomImage.isBlank() ? IMAGE_PAR_DEFAUT : nomImage;
     }
 }

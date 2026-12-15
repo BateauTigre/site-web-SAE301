@@ -1,0 +1,43 @@
+// Serveur 2 : site web visible par les utilisateurs (JSP, port 8080, base de données 2).
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.2'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+description = 'serveur2-boutique'
+
+dependencies {
+    implementation project(':commun')
+
+    implementation 'org.apache.tomcat.embed:tomcat-embed-jasper'
+    // JSTL (balises c:forEach, c:out, fmt...) présentée dans le CM3 : API + implémentation.
+    // Les API Servlet et EL sont déjà fournies par Tomcat (tomcat-embed-core / tomcat-embed-el) :
+    // on exclut les copies plus anciennes apportées par la JSTL pour éviter deux versions des mêmes classes.
+    implementation('jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api') {
+        exclude group: 'jakarta.el'
+        exclude group: 'jakarta.servlet'
+    }
+    implementation('org.glassfish.web:jakarta.servlet.jsp.jstl') {
+        exclude group: 'jakarta.el'
+        exclude group: 'jakarta.servlet'
+    }
+
+    implementation 'org.springframework.boot:spring-boot-h2console'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    // HORS COURS : uniquement le module de hachage de Spring Security (BCrypt), pas Spring Security complet.
+    implementation 'org.springframework.security:spring-security-crypto'
+    runtimeOnly 'com.h2database:h2'
+    runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    compileOnly('jakarta.servlet:jakarta.servlet-api:6.2.0-M2')
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
