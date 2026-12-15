@@ -1,0 +1,8 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Message d'erreur sous un champ. La page définit avant : <c:set var="nomChamp" value="email"/> --%>
+<c:if test="${not empty erreurs[nomChamp]}">
+    <span class="erreur-champ" id="erreur-${nomChamp}">
+        <svg class="icone" aria-hidden="true"><use href="#i-alerte"/></svg>
+        <c:out value="${erreurs[nomChamp]}"/>
+    </span>
+</c:if>

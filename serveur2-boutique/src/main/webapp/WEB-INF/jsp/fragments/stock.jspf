@@ -1,0 +1,14 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Règle d'affichage du stock (dossier) : nombre exact caché, sauf s'il reste moins de 5 exemplaires.
+     Utilise la variable "jeu" de la page qui inclut ce fragment. --%>
+<c:choose>
+    <c:when test="${jeu.enRupture()}">
+        <p class="stock stock-rupture">Rupture de stock</p>
+    </c:when>
+    <c:when test="${jeu.stockLimite()}">
+        <p class="stock stock-limite">Plus que ${jeu.quantiteStock} exemplaire${jeu.quantiteStock > 1 ? 's' : ''}</p>
+    </c:when>
+    <c:otherwise>
+        <p class="stock">En stock</p>
+    </c:otherwise>
+</c:choose>

@@ -1,0 +1,37 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Tableau des lignes d'une commande et de ses montants. Utilise la variable "commande". --%>
+<div class="tableau-conteneur">
+    <table>
+        <caption class="visuellement-cache">Détail de la commande <c:out value="${commande.numero}"/></caption>
+        <thead>
+        <tr>
+            <th scope="col">Jeu</th>
+            <th scope="col" class="nombre">Prix unitaire</th>
+            <th scope="col" class="nombre">Quantité</th>
+            <th scope="col" class="nombre">Sous-total</th>
+        </tr>
+        </thead>
+        <tbody>
+        <c:forEach items="${commande.lignes}" var="ligne">
+            <tr>
+                <th scope="row"><c:out value="${ligne.titreJeu}"/></th>
+                <td class="nombre"><fmt:formatNumber value="${ligne.prixUnitaire}" type="currency" currencyCode="EUR"/></td>
+                <td class="nombre">${ligne.quantite}</td>
+                <td class="nombre"><fmt:formatNumber value="${ligne.sousTotal}" type="currency" currencyCode="EUR"/></td>
+            </tr>
+        </c:forEach>
+        </tbody>
+        <tfoot>
+        <c:if test="${commande.reduction > 0}">
+            <tr>
+                <th scope="row" colspan="3">Réduction fidélité (${commande.pointsUtilises} points)</th>
+                <td class="nombre">− <fmt:formatNumber value="${commande.reduction}" type="currency" currencyCode="EUR"/></td>
+            </tr>
+        </c:if>
+        <tr>
+            <th scope="row" colspan="3">Total TTC</th>
+            <td class="nombre"><fmt:formatNumber value="${commande.montantTotal}" type="currency" currencyCode="EUR"/></td>
+        </tr>
+        </tfoot>
+    </table>
+</div>

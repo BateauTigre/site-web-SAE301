@@ -1,0 +1,31 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Carte d'un jeu présentée comme le couvercle d'une boîte. Utilise la variable "jeu" (JeuDto). --%>
+<article class="boite">
+    <c:if test="${jeu.etat == 'OCCASION'}">
+        <span class="etiquette">Occasion</span>
+    </c:if>
+    <div class="boite-image">
+        <img src="${ctx}/images/jeux/${fn:escapeXml(jeu.image())}" alt="" width="400" height="300" loading="lazy">
+    </div>
+    <div class="boite-corps">
+        <h3><a href="${ctx}/jeux/${jeu.idJeu}"><c:out value="${jeu.titre}"/></a></h3>
+        <p class="boite-infos">
+            <c:out value="${jeu.joueursTexte()}"/>, dès ${jeu.ageMinimum} ans<c:if test="${not empty jeu.dureePartie}">, ${jeu.dureePartie} min</c:if>
+        </p>
+        <%@ include file="/WEB-INF/jsp/fragments/stock.jspf" %>
+        <div class="boite-bas">
+            <span class="prix"><fmt:formatNumber value="${jeu.prix}" type="currency" currencyCode="EUR"/></span>
+            <c:if test="${not jeu.enRupture() and not estAdmin}">
+                <form method="post" action="${ctx}/panier/ajouter">
+                    <input type="hidden" name="_csrf" value="${sessionScope.jetonCsrf}">
+                    <input type="hidden" name="idJeu" value="${jeu.idJeu}">
+                    <input type="hidden" name="retour" value="<c:out value='${retourCarte}'/>">
+                    <button class="bouton bouton-ajout" type="submit">
+                        <svg class="icone" aria-hidden="true"><use href="#i-panier"/></svg>
+                        Ajouter<span class="visuellement-cache"> « <c:out value="${jeu.titre}"/> » au panier</span>
+                    </button>
+                </form>
+            </c:if>
+        </div>
+    </div>
+</article>

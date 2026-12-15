@@ -1,0 +1,3 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Pastille de statut d'une fiche de don. Utilise "don". --%>
+<span class="statut ${don.statut == 'VALIDE' ? 'statut-plein' : ''} ${don.statut == 'EN_CONTROLE' ? 'statut-kraft' : ''}"><c:out value="${don.statut.libelle}"/></span>

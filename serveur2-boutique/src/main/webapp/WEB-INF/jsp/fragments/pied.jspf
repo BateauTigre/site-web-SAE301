@@ -1,0 +1,38 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Fragment commun : fin de chaque page (pied de page vert, bandeau de consentement aux cookies). --%>
+</main>
+
+<footer class="pied">
+    <div class="pied-contenu">
+        <p>La Ludothèque, boutique de jeux de société neufs et d'occasion. Projet SAE 3.01, IUT de Nantes.</p>
+        <ul>
+            <li><a href="${ctx}/confidentialite">Confidentialité et cookies</a></li>
+            <li><a href="${ctx}/mentions-legales">Mentions légales</a></li>
+        </ul>
+    </div>
+</footer>
+
+<%-- Bandeau cookies (diagramme : Visiteur.consentementCookies) : affiché tant qu'aucun choix n'est fait.
+     Il fonctionne sans JavaScript : chaque bouton envoie le formulaire. --%>
+<c:if test="${empty cookie.consentementCookies}">
+    <section class="bandeau-cookies" aria-label="Choix des cookies">
+        <form method="post" action="${ctx}/cookies">
+            <input type="hidden" name="_csrf" value="${sessionScope.jetonCsrf}">
+            <input type="hidden" name="retour" value="<c:out value='${cheminActuel}'/>">
+            <p>
+                Ce site utilise un cookie de session, indispensable au panier et à la connexion.
+                Avec votre accord, il retient aussi votre adresse e-mail pour la prochaine connexion.
+                <a href="${ctx}/confidentialite">En savoir plus</a>
+            </p>
+            <div class="actions">
+                <button class="bouton" type="submit" name="choix" value="accepter">Accepter</button>
+                <button class="bouton bouton-discret" type="submit" name="choix" value="refuser">Refuser</button>
+            </div>
+        </form>
+    </section>
+</c:if>
+<c:if test="${not empty scriptPage}">
+    <script src="${ctx}/js/${scriptPage}"></script>
+</c:if>
+</body>
+</html>

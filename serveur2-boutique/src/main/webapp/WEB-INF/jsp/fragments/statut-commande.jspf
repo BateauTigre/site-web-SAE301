@@ -1,0 +1,3 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Pastille de statut d'une commande (texte + style, jamais la couleur seule). Utilise "commande". --%>
+<span class="statut ${commande.statut == 'PAYEE' or commande.statut == 'EXPEDIEE' ? 'statut-plein' : ''} ${commande.statut == 'EN_COURS' ? 'statut-kraft' : ''}"><c:out value="${commande.statut.libelle}"/></span>
