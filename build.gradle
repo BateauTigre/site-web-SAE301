@@ -1,0 +1,23 @@
+// Réglages communs aux trois sous-projets.
+// Les versions reprennent celles du projet Spring Boot du cours (projet_SpringBoot),
+// sauf Java 21 au lieu de 17 (demandé par le dossier d'analyse).
+subprojects {
+    apply plugin: 'java'
+
+    group = 'iut.nantes.sae301'
+    version = '0.0.1-SNAPSHOT'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    repositories {
+        mavenCentral()
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+}

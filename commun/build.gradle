@@ -1,0 +1,6 @@
+// Sous-projet "commun" : simple bibliothèque Java (pas de Spring).
+// Il contient les classes échangées en JSON entre le serveur 1 et le serveur 2,
+// pour que les deux serveurs parlent exactement le même langage.
+plugins {
+    id 'java-library'
+}

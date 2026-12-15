@@ -1,0 +1,10 @@
+// Projet Gradle multi-projets de la SAE 3.01 : une boutique de jeux de société.
+// Trois sous-projets :
+//  - commun              : les objets échangés en JSON entre les deux serveurs (le "contrat" de l'API)
+//  - serveur1-catalogue  : jeux, stocks, catégories (port 8081, base de données 1)
+//  - serveur2-boutique   : site JSP, comptes, paniers, commandes, dons (port 8080, base de données 2)
+rootProject.name = 'site-web-sae301'
+
+include 'commun'
+include 'serveur1-catalogue'
+include 'serveur2-boutique'
